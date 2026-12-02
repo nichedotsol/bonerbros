@@ -21,7 +21,7 @@ const home=()=>`
    <p class="press-label">FIGURES IN STONE &nbsp; / &nbsp; FREE PFPS</p>
    <h1 id="press-title"><span class="press-boner">BONER</span> <span class="press-bros">BROS</span></h1>
    <p class="press-intro">Hard money has a face. It wears sunglasses.</p>
-   <p class="press-label">Free profile pictures for $BONER holders. Pick your BRO and make it yours.</p>
+   <p class="press-label">Free profile pictures for $BONER holders.</p>
    <nav class="press-index" aria-label="Collection index">
     <a href="#archive" class="press-index-main"><span class="press-number">${records.length}</span><span class="press-index-text"><strong>FILES</strong><small>FINAL: #251–#333</small></span><span class="press-arrow" aria-hidden="true">↗</span></a>
     <a href="#featured" class="press-index-solo"><span class="press-number">3</span><span class="press-index-text"><strong>FEATURED</strong></span><span class="press-arrow" aria-hidden="true">↗</span></a>
