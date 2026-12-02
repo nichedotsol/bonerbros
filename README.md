@@ -1,6 +1,6 @@
 # BONER BROS
 
-A free collection of profile pictures for the $BONER community. The archive includes 250 numbered portraits, three featured portraits, filters, an X profile preview, and individual and bulk JPG downloads.
+A free collection of profile pictures for the $BONER community. The archive includes 333 numbered portraits, three featured portraits, filters, an X profile preview, and individual and bulk JPG downloads.
 
 ## Run locally
 
