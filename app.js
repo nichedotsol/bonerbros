@@ -24,7 +24,7 @@ const home=()=>`
    <p class="press-label">Free profile pictures for $BONER holders. Pick your BRO and make it yours.</p>
    <nav class="press-index" aria-label="Collection index">
     <a href="#archive" class="press-index-main"><span class="press-number">${records.length}</span><span class="press-index-text"><strong>FILES</strong><small>FINAL: #251–#333</small></span><span class="press-arrow" aria-hidden="true">↗</span></a>
-    <a href="#one-of-ones" class="press-index-solo"><span class="press-number">${singles.length}</span><span class="press-index-text"><strong>FEATURED</strong><small>VIEW GALLERY</small></span><span class="press-arrow" aria-hidden="true">↗</span></a>
+    <a href="#featured" class="press-index-solo"><span class="press-number">3</span><span class="press-index-text"><strong>FEATURED</strong><small>ONE RANDOM BRAND</small></span><span class="press-arrow" aria-hidden="true">↗</span></a>
    </nav>
    <a class="press-preview-link" href="#profile-preview">TRY A PORTRAIT ON X ↗</a>
   </div>
@@ -34,8 +34,8 @@ const home=()=>`
   </a>
  </section>
  <section class="press-section">
-  <div class="press-section-title"><div><span class="press-label">01 / THE CONTACT SHEET</span><h2>Selected files.</h2></div><a href="#archive" class="press-link">VIEW ALL ${records.length} ↗</a></div>
-  <div class="press-grid">${['072','082','096'].map(num=>records.find(r=>r.num===num)).map(pressCard).join('')}</div>
+  <div class="press-section-title"><div><span class="press-label">01 / FEATURED BRAND</span><h2>${safe(featuredBrand.name)}.</h2></div><a href="#featured" class="press-link">VIEW FEATURED ↗</a></div>
+  <div class="press-grid">${featuredBrand.portraits.map(pressCard).join('')}</div>
  </section>
  <div class="press-colophon"><span>FREE TO USE</span><a href="#downloads">CC0 / JPG DOWNLOADS ↗</a><a href="#notes">STUDIO NOTES ↗</a></div>
 </div>`;
@@ -44,6 +44,17 @@ const catalog=window.BROS_WARDROBE;
 const wardrobeById=new Map(catalog.pieces.map(p=>[p.id,p]));
 const brandEntries=Object.entries(catalog.brands).sort((a,b)=>a[1].localeCompare(b[1]));
 const tags=r=>(catalog.tags[r.num]||[]).map(id=>wardrobeById.get(id)).filter(Boolean);
+const brandPortraits=new Map(brandEntries.map(([id])=>[id,[]]));
+for(const r of records)for(const id of new Set(tags(r).map(piece=>piece.brand)))brandPortraits.get(id)?.push(r);
+const eligibleBrands=brandEntries.filter(([id])=>brandPortraits.get(id).length>=3);
+function chooseFeaturedBrand(previousId){
+ const choices=eligibleBrands.length>1?eligibleBrands.filter(([id])=>id!==previousId):eligibleBrands;
+ const [id,name]=choices[Math.floor(Math.random()*choices.length)];
+ const pool=brandPortraits.get(id).slice(),portraits=[];
+ for(let i=0;i<3;i++)portraits.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+ return {id,name,portraits};
+}
+let featuredBrand=chooseFeaturedBrand();
 const slogans=[...new Set(catalog.pieces.map(p=>p.slogan).filter(Boolean))].sort();
 const accessoryPieces=catalog.pieces.filter(p=>p.category==='Accessories');
 const accessoryBrands=new Set(accessoryPieces.map(p=>p.brand));
@@ -69,11 +80,11 @@ const activeFilters=()=>Object.entries(filters).filter(([k,v])=>filterLabels.has
 const filterValue=(k,v)=>k==='piece'?(wardrobeById.get(v)?.name||v):k==='brand'||k==='accessoryBrand'?(catalog.brands[v]||v):v;
 const activeFilterMarkup=()=>activeFilters().map(([k,v])=>`<button type="button" class="filter-chip" data-remove-filter="${k}" aria-label="Remove ${safe(filterLabels.get(k))} filter">${safe(filterLabels.get(k))}: ${safe(filterValue(k,v))} ×</button>`).join('');
 const archive=()=>`<div class="shell archive"><div class="pagehead"><span class="eyebrow">02 / Index</span><h1>The archive.</h1><p>${records.length} free profile pictures. Filter by look to find matches, including featured portraits. Open a portrait to preview it on X or download the JPG. <a class="usage-link" href="#downloads">CC0 &amp; JPG downloads ↗</a></p></div><form class="filters" aria-label="Filter portraits"><label class="filter-search"><span>Search the Archive</span><input name="q" type="search" placeholder="Try #010, black marble, KATSU…" value="${safe(filters.q||'')}" maxlength="100" autocomplete="off"></label><label><span>Brand</span><select aria-label="Brand" name="brand">${selectBrand()}</select></label><label><span>Brand piece</span><select aria-label="Brand piece" name="piece">${selectPiece()}</select></label>${accessoryFilter('slogan','Slogan','All slogans',slogans.map(s=>[s,s]))}${pickers.map(([k,label])=>`<label><span>${label}</span><select aria-label="${label}" name="${k}">${options(k).map(o=>`<option ${(filters[k]||'All')===o?'selected':''}>${safe(o)}</option>`).join('')}</select></label>`).join('')}${accessoryFilters()}<button class="button outline" type="reset">CLEAR ALL</button><button class="button outline shuffle" type="button">SURPRISE ME ↗</button></form><div class="active-filters" aria-label="Active filters"></div><p class="catalog-help">Find the final #251–#333 under Series → Volume 04, or use Slogan to find tagline gear. Each brand has its own take on all four phrases. Some pieces are catalog designs with no portrait yet.</p><p class="count" aria-live="polite"></p><div class="grid result"></div><div class="more"><button type="button" class="button">SHOW MORE</button></div></div>`;
-const oneOfOnes=()=>`<div class="shell archive"><div class="pagehead"><span class="eyebrow">03 / Featured</span><h1>Featured portraits.</h1><p>Three specially styled BONER BROS portraits. Each is free to download and use.</p></div><div class="grid single-grid">${singles.map(card).join('')}</div></div>`;
+const featured=()=>`<div class="shell archive"><div class="pagehead"><span class="eyebrow">03 / Featured brand</span><h1>${safe(featuredBrand.name)}</h1><p>Three portraits wearing the same brand, picked at random.</p><div class="portrait-actions"><button type="button" class="button outline" data-featured-reroll>ANOTHER BRAND ↗</button><a class="button outline" href="${safe(filterHref('brand',featuredBrand.id))}">VIEW ALL FROM THIS BRAND ↗</a></div></div><div class="grid single-grid">${featuredBrand.portraits.map(card).join('')}</div></div>`;
 const next=(r,d)=>{const a=r.edition==='1/1'?singles:records;return a[(a.indexOf(r)+d+a.length)%a.length]};
 const filterHref=(k,v)=>'#archive?'+new URLSearchParams([[k,v]]).toString();
 const traitLink=(k,v,label=v)=>`<a class="usage-link" href="${safe(filterHref(k,v))}">${safe(label)}</a>`;
-const detail=r=>`<div class="shell detail"><a class="back" href="${r.edition==='1/1'?'#one-of-ones':'#archive'}">← BACK TO ${r.edition==='1/1'?'FEATURED':'ARCHIVE'}</a><div class="detail-layout"><figure class="portrait"><img src="${pic(r)}" width="420" height="420" alt="${safe(r.name)} BONER BROS artwork"><figcaption><span class="meta">${r.edition==='1/1'?'FEATURED PORTRAIT':'HARD MONEY ASSET #'+r.num}</span><span class="meta">FREE PFP</span></figcaption></figure><section><span class="eyebrow">${r.edition==='1/1'?'Featured':'BONER BROS'}</span><h1>${safe(r.name)}</h1><p>${safe(r.copy)}</p><div class="portrait-actions"><a class="button pfp-entry" href="${pfpUrl(r)}">PREVIEW ON X ↗</a>${jpgLink(r)}</div><dl class="data">${keys.filter(([k])=>r[k]).map(([k,label])=>`<div><dt>${label.toUpperCase()}</dt><dd>${traitLink(k,r[k])}</dd></div>`).join('')}${tags(r).length?`<div><dt>BRAND PIECES</dt><dd>${tags(r).map(p=>traitLink('brand',p.brand,catalog.brands[p.brand])+' · '+traitLink('piece',p.id,p.name)).join('<br>')}</dd></div>`:''}</dl><nav class="pager" aria-label="Adjacent portraits"><a class="button outline" href="${href(next(r,-1))}">← PREVIOUS</a><a class="button outline" href="${href(next(r,1))}">NEXT →</a></nav></section></div></div>`;
+const detail=r=>`<div class="shell detail"><a class="back" href="${r.edition==='1/1'?'#featured':'#archive'}">← BACK TO ${r.edition==='1/1'?'FEATURED':'ARCHIVE'}</a><div class="detail-layout"><figure class="portrait"><img src="${pic(r)}" width="420" height="420" alt="${safe(r.name)} BONER BROS artwork"><figcaption><span class="meta">${r.edition==='1/1'?'FEATURED PORTRAIT':'HARD MONEY ASSET #'+r.num}</span><span class="meta">FREE PFP</span></figcaption></figure><section><span class="eyebrow">${r.edition==='1/1'?'Featured':'BONER BROS'}</span><h1>${safe(r.name)}</h1><p>${safe(r.copy)}</p><div class="portrait-actions"><a class="button pfp-entry" href="${pfpUrl(r)}">PREVIEW ON X ↗</a>${jpgLink(r)}</div><dl class="data">${keys.filter(([k])=>r[k]).map(([k,label])=>`<div><dt>${label.toUpperCase()}</dt><dd>${traitLink(k,r[k])}</dd></div>`).join('')}${tags(r).length?`<div><dt>BRAND PIECES</dt><dd>${tags(r).map(p=>traitLink('brand',p.brand,catalog.brands[p.brand])+' · '+traitLink('piece',p.id,p.name)).join('<br>')}</dd></div>`:''}</dl><nav class="pager" aria-label="Adjacent portraits"><a class="button outline" href="${href(next(r,-1))}">← PREVIOUS</a><a class="button outline" href="${href(next(r,1))}">NEXT →</a></nav></section></div></div>`;
 const pfpRecords=[...records,...singles];
 const pfpUrl=r=>'#profile-preview/'+r.num;
 const preview=r=>`<div class="shell pfp-page">
@@ -83,7 +94,7 @@ const preview=r=>`<div class="shell pfp-page">
  <div class="pfp-layout">
   <section class="pfp-controls" aria-label="Preview settings">
    <label for="pfp-pick">BONER BROS portrait</label>
-   <select id="pfp-pick"><optgroup label="Archive">${records.map(x=>`<option value="${x.num}" ${x===r?'selected':''}>#${x.num} · ${safe(x.name)}</option>`).join('')}</optgroup><optgroup label="Featured">${singles.map(x=>`<option value="${x.num}" ${x===r?'selected':''}>${safe(x.name)}</option>`).join('')}</optgroup></select>
+   <select id="pfp-pick"><optgroup label="Archive">${records.map(x=>`<option value="${x.num}" ${x===r?'selected':''}>#${x.num} · ${safe(x.name)}</option>`).join('')}</optgroup><optgroup label="Original 1/1s">${singles.map(x=>`<option value="${x.num}" ${x===r?'selected':''}>${safe(x.name)}</option>`).join('')}</optgroup></select>
    <label for="pfp-name">Display name</label><input id="pfp-name" type="text" maxlength="50" placeholder="BONER BRO" autocomplete="off">
    <label for="pfp-handle">Handle</label><input id="pfp-handle" type="text" maxlength="16" placeholder="@bonerbro" autocomplete="off">
    <fieldset class="pfp-theme"><legend>Preview appearance</legend><label><input type="radio" name="pfp-theme" value="light" checked> Light</label><label><input type="radio" name="pfp-theme" value="dark"> Dark</label></fieldset>
@@ -132,13 +143,13 @@ function initPreview(){
 }
 const downloads=()=>`<div class="shell"><div class="pagehead"><span class="eyebrow">BONER BROS / OPEN ARTWORK</span><h1>CC0 &amp; JPGs.</h1><p>Every PFP is free. Download one from its portrait page or grab the whole collection below.</p></div>
  <section class="notes">
-  <h2>Download all ${pfpRecords.length} portraits</h2><p>The ZIP includes the ${records.length} Archive portraits, all ${singles.length} featured portraits, and the CC0 notice.</p>
+  <h2>Download all ${pfpRecords.length} portraits</h2><p>The ZIP includes the ${records.length} Archive portraits, the ${singles.length} original 1/1 portraits, and the CC0 notice.</p>
   <div class="portrait-actions"><a class="button pfp-entry" href="boner-bros-jpg.zip" download>DOWNLOAD ALL JPGS ↓</a><a class="button outline" href="#archive">BROWSE ARCHIVE ↗</a></div>
   <h2>Public domain dedication</h2><p>The original BONER BROS portrait artwork is dedicated to the public domain under <a class="usage-link" rel="license" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0 Universal</a>, to the extent the collection owner holds copyright and related rights. Copy it, remix it, or use it commercially. No attribution is required.</p>
   <p>CC0 does not grant rights to third-party material or trademarks, including HIMS marks. Reuse does not imply affiliation or endorsement.</p>
   <a class="usage-link" href="CC0.txt">Read the collection’s CC0 notice ↗</a>
  </section></div>`;
-const notes=()=>`<div class="shell"><div class="pagehead"><span class="eyebrow">04 / Studio notes</span><h1>About BONER BROS.</h1></div><div class="notes"><h2>The BONER BROS look.</h2><p>Marble faces, sunglasses and a laurel keep the portraits connected. Clothes ordinarily mix brands. The featured portraits are styled individually. The rest mix and match looks across the archive.</p><h2>About the archive.</h2><p>BONER BROS is a free collection of profile pictures for $BONER holders. The numbered archive closes at 333, alongside three featured 1/1 portraits. Pick a portrait, download the JPG, or remix it into something of your own. No sign-in required. <a class="usage-link" href="#downloads">CC0 &amp; downloads ↗</a></p><a class="button outline" href="#archive">BACK TO THE ARCHIVE ↗</a></div></div>`;
+const notes=()=>`<div class="shell"><div class="pagehead"><span class="eyebrow">04 / Studio notes</span><h1>About BONER BROS.</h1></div><div class="notes"><h2>The BONER BROS look.</h2><p>Marble faces, sunglasses and a laurel keep the portraits connected. Clothes ordinarily mix brands. The original 1/1 portraits were styled individually. The rest mix and match looks across the archive.</p><h2>About the archive.</h2><p>BONER BROS is a free collection of profile pictures for $BONER holders. The numbered archive closes at 333, with the three original 1/1s still included in the download. Pick a portrait, download the JPG, or remix it into something of your own. No sign-in required. <a class="usage-link" href="#downloads">CC0 &amp; downloads ↗</a></p><a class="button outline" href="#archive">BACK TO THE ARCHIVE ↗</a></div></div>`;
 const accessoryFilterKeys=new Set(['accessoryBrand','accessoryType']);
 const matchesAccessory=pieces=>{
  const brand=filters.accessoryBrand||'All', type=filters.accessoryType||'All';
@@ -233,5 +244,5 @@ function initArchive(){
  main.querySelector('.shuffle').addEventListener('click',()=>{const a=matched();if(a.length)location.hash=href(a[Math.floor(Math.random()*a.length)]);});
  updateGrid();
 }
-function render(){const [route,query]=(location.hash.slice(1)||'home').split('?');if(route==='archive'){filters=readArchiveFilters(query);limit=18;}const r=pfpRecords.find(x=>href(x)==='#'+route),isPreview=route==='profile-preview'||route.startsWith('profile-preview/'),previewRecord=isPreview?(pfpRecords.find(x=>pfpUrl(x)==='#'+route)||hero):null,active=r?(r.edition==='1/1'?'one-of-ones':'archive'):route;document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});main.innerHTML=previewRecord?preview(previewRecord):r?detail(r):route==='archive'?archive():route==='notes'?notes():route==='downloads'?downloads():route==='one-of-ones'?oneOfOnes():home();if(previewRecord)initPreview();document.title=(previewRecord?'X Profile Preview · ':r?r.name+' · ':route==='archive'?'Archive · ':route==='downloads'?'CC0 & JPGs · ':route==='one-of-ones'?'Featured Portraits · ':'')+'BONER BROS';if(route==='archive')initArchive();}
+function render(){const [rawRoute,query]=(location.hash.slice(1)||'home').split('?'),route=rawRoute==='one-of-ones'?'featured':rawRoute;if(route==='archive'){filters=readArchiveFilters(query);limit=18;}const r=pfpRecords.find(x=>href(x)==='#'+route),isPreview=route==='profile-preview'||route.startsWith('profile-preview/'),previewRecord=isPreview?(pfpRecords.find(x=>pfpUrl(x)==='#'+route)||hero):null,active=r?(r.edition==='1/1'?'featured':'archive'):route;document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===active||(a.dataset.nav==='one-of-ones'&&active==='featured'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});main.innerHTML=previewRecord?preview(previewRecord):r?detail(r):route==='archive'?archive():route==='notes'?notes():route==='downloads'?downloads():route==='featured'?featured():home();if(previewRecord)initPreview();document.title=(previewRecord?'X Profile Preview · ':r?r.name+' · ':route==='archive'?'Archive · ':route==='downloads'?'CC0 & JPGs · ':route==='featured'?'Featured Brand · ':'')+'BONER BROS';if(route==='archive')initArchive();if(route==='featured')main.querySelector('[data-featured-reroll]').addEventListener('click',()=>{featuredBrand=chooseFeaturedBrand(featuredBrand.id);render();main.querySelector('[data-featured-reroll]').focus();});}
 window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true})});render();
