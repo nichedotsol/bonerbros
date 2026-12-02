@@ -15,7 +15,7 @@ const pressImage=(r,eager=false)=>`<div class="press-image"><img src="${pic(r)}"
 const pressCard=r=>`<a class="press-card" href="${href(r)}">${pressImage(r)}<div><span>FILE ${r.num}</span><strong>${safe(r.setting)}</strong><span aria-hidden="true">↗</span></div></a>`;
 const home=()=>`
 <div class="shell bro-home">
- <div class="press-register"><span><i></i> HARD MONEY PERSONNEL FILES</span><span>VOL. 01 &nbsp; / &nbsp; EST. 2026</span></div>
+ <div class="press-register"><span><i></i> HARD MONEY ASSETS</span><span>VOL. 01 &nbsp; / &nbsp; EST. 2026</span></div>
  <section class="press-lead" aria-labelledby="press-title">
   <div class="press-copy">
    <p class="press-label">FIGURES IN STONE &nbsp; / &nbsp; FREE PFPS</p>
@@ -63,15 +63,17 @@ const selectPiece=()=>{
 };
 const pickers=[['edition','Series'],['stone','Marble'],['outfit','Outfit'],['glasses','Eyewear'],['hair','Hair'],['setting','Background'],['wreath','Wreath'],['expression','Expression']];
 let filters={},limit=18;
-const options=k=>['All',...[...new Set(records.map(x=>x[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b))];
+const options=k=>['All',...[...new Set(pfpRecords.map(x=>x[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b))];
 const filterLabels=new Map([...pickers,['brand','Brand'],['piece','Brand piece'],['slogan','Slogan'],['accessoryBrand','Accessory brand'],['accessoryType','Accessory type'],['q','Search']]);
 const activeFilters=()=>Object.entries(filters).filter(([k,v])=>filterLabels.has(k)&&v&&v!=='All');
 const filterValue=(k,v)=>k==='piece'?(wardrobeById.get(v)?.name||v):k==='brand'||k==='accessoryBrand'?(catalog.brands[v]||v):v;
 const activeFilterMarkup=()=>activeFilters().map(([k,v])=>`<button type="button" class="filter-chip" data-remove-filter="${k}" aria-label="Remove ${safe(filterLabels.get(k))} filter">${safe(filterLabels.get(k))}: ${safe(filterValue(k,v))} ×</button>`).join('');
-const archive=()=>`<div class="shell archive"><div class="pagehead"><span class="eyebrow">02 / Index</span><h1>The archive.</h1><p>${records.length} free profile pictures. Filter by look, then open any portrait to preview it on X or download the JPG. <a class="usage-link" href="#downloads">CC0 &amp; JPG downloads ↗</a></p></div><form class="filters" aria-label="Filter portraits"><label class="filter-search"><span>Search the Archive</span><input name="q" type="search" placeholder="Try #010, black marble, KATSU…" value="${safe(filters.q||'')}" maxlength="100" autocomplete="off"></label><label><span>Brand</span><select aria-label="Brand" name="brand">${selectBrand()}</select></label><label><span>Brand piece</span><select aria-label="Brand piece" name="piece">${selectPiece()}</select></label>${accessoryFilter('slogan','Slogan','All slogans',slogans.map(s=>[s,s]))}${pickers.map(([k,label])=>`<label><span>${label}</span><select aria-label="${label}" name="${k}">${options(k).map(o=>`<option ${(filters[k]||'All')===o?'selected':''}>${safe(o)}</option>`).join('')}</select></label>`).join('')}${accessoryFilters()}<button class="button outline" type="reset">CLEAR ALL</button><button class="button outline shuffle" type="button">SURPRISE ME ↗</button></form><div class="active-filters" aria-label="Active filters"></div><p class="catalog-help">Find the final #251–#333 under Series → Volume 04, or use Slogan to find tagline gear. Each brand has its own take on all four phrases. Some pieces are catalog designs with no portrait yet.</p><p class="count" aria-live="polite"></p><div class="grid result"></div><div class="more"><button type="button" class="button">SHOW MORE</button></div></div>`;
+const archive=()=>`<div class="shell archive"><div class="pagehead"><span class="eyebrow">02 / Index</span><h1>The archive.</h1><p>${records.length} free profile pictures. Filter by look to find matches, including featured portraits. Open a portrait to preview it on X or download the JPG. <a class="usage-link" href="#downloads">CC0 &amp; JPG downloads ↗</a></p></div><form class="filters" aria-label="Filter portraits"><label class="filter-search"><span>Search the Archive</span><input name="q" type="search" placeholder="Try #010, black marble, KATSU…" value="${safe(filters.q||'')}" maxlength="100" autocomplete="off"></label><label><span>Brand</span><select aria-label="Brand" name="brand">${selectBrand()}</select></label><label><span>Brand piece</span><select aria-label="Brand piece" name="piece">${selectPiece()}</select></label>${accessoryFilter('slogan','Slogan','All slogans',slogans.map(s=>[s,s]))}${pickers.map(([k,label])=>`<label><span>${label}</span><select aria-label="${label}" name="${k}">${options(k).map(o=>`<option ${(filters[k]||'All')===o?'selected':''}>${safe(o)}</option>`).join('')}</select></label>`).join('')}${accessoryFilters()}<button class="button outline" type="reset">CLEAR ALL</button><button class="button outline shuffle" type="button">SURPRISE ME ↗</button></form><div class="active-filters" aria-label="Active filters"></div><p class="catalog-help">Find the final #251–#333 under Series → Volume 04, or use Slogan to find tagline gear. Each brand has its own take on all four phrases. Some pieces are catalog designs with no portrait yet.</p><p class="count" aria-live="polite"></p><div class="grid result"></div><div class="more"><button type="button" class="button">SHOW MORE</button></div></div>`;
 const oneOfOnes=()=>`<div class="shell archive"><div class="pagehead"><span class="eyebrow">03 / Featured</span><h1>Featured portraits.</h1><p>Three specially styled BONER BROS portraits. Each is free to download and use.</p></div><div class="grid single-grid">${singles.map(card).join('')}</div></div>`;
 const next=(r,d)=>{const a=r.edition==='1/1'?singles:records;return a[(a.indexOf(r)+d+a.length)%a.length]};
-const detail=r=>`<div class="shell detail"><a class="back" href="${r.edition==='1/1'?'#one-of-ones':'#archive'}">← BACK TO ${r.edition==='1/1'?'FEATURED':'ARCHIVE'}</a><div class="detail-layout"><figure class="portrait"><img src="${pic(r)}" width="420" height="420" alt="${safe(r.name)} BONER BROS artwork"><figcaption><span class="meta">${r.edition==='1/1'?'FEATURED PORTRAIT':'PERSONNEL FILE #'+r.num}</span><span class="meta">FREE PFP</span></figcaption></figure><section><span class="eyebrow">${r.edition==='1/1'?'Featured':'BONER BROS'}</span><h1>${safe(r.name)}</h1><p>${safe(r.copy)}</p><div class="portrait-actions"><a class="button pfp-entry" href="${pfpUrl(r)}">PREVIEW ON X ↗</a>${jpgLink(r)}</div><dl class="data">${keys.filter(([k])=>r[k]).map(([k,label])=>`<div><dt>${label.toUpperCase()}</dt><dd>${safe(r[k])}</dd></div>`).join('')}${tags(r).length?`<div><dt>BRAND PIECES</dt><dd>${tags(r).map(p=>safe(catalog.brands[p.brand]+' · '+p.name)).join('<br>')}</dd></div>`:''}</dl><nav class="pager" aria-label="Adjacent portraits"><a class="button outline" href="${href(next(r,-1))}">← PREVIOUS</a><a class="button outline" href="${href(next(r,1))}">NEXT →</a></nav></section></div></div>`;
+const filterHref=(k,v)=>'#archive?'+new URLSearchParams([[k,v]]).toString();
+const traitLink=(k,v,label=v)=>`<a class="usage-link" href="${safe(filterHref(k,v))}">${safe(label)}</a>`;
+const detail=r=>`<div class="shell detail"><a class="back" href="${r.edition==='1/1'?'#one-of-ones':'#archive'}">← BACK TO ${r.edition==='1/1'?'FEATURED':'ARCHIVE'}</a><div class="detail-layout"><figure class="portrait"><img src="${pic(r)}" width="420" height="420" alt="${safe(r.name)} BONER BROS artwork"><figcaption><span class="meta">${r.edition==='1/1'?'FEATURED PORTRAIT':'HARD MONEY ASSET #'+r.num}</span><span class="meta">FREE PFP</span></figcaption></figure><section><span class="eyebrow">${r.edition==='1/1'?'Featured':'BONER BROS'}</span><h1>${safe(r.name)}</h1><p>${safe(r.copy)}</p><div class="portrait-actions"><a class="button pfp-entry" href="${pfpUrl(r)}">PREVIEW ON X ↗</a>${jpgLink(r)}</div><dl class="data">${keys.filter(([k])=>r[k]).map(([k,label])=>`<div><dt>${label.toUpperCase()}</dt><dd>${traitLink(k,r[k])}</dd></div>`).join('')}${tags(r).length?`<div><dt>BRAND PIECES</dt><dd>${tags(r).map(p=>traitLink('brand',p.brand,catalog.brands[p.brand])+' · '+traitLink('piece',p.id,p.name)).join('<br>')}</dd></div>`:''}</dl><nav class="pager" aria-label="Adjacent portraits"><a class="button outline" href="${href(next(r,-1))}">← PREVIOUS</a><a class="button outline" href="${href(next(r,1))}">NEXT →</a></nav></section></div></div>`;
 const pfpRecords=[...records,...singles];
 const pfpUrl=r=>'#profile-preview/'+r.num;
 const preview=r=>`<div class="shell pfp-page">
@@ -94,7 +96,7 @@ const preview=r=>`<div class="shell pfp-page">
    <div class="pfp-profilebody">
     <img class="pfp-avatar pfp-large" src="${pic(r)}" width="132" height="132" alt="${safe(r.name)} circular profile picture">
     <strong class="pfp-profilename" data-pfp-name>BONER BRO</strong><div class="pfp-muted" data-pfp-handle>@bonerbro</div>
-    <p>Hard money personnel files.</p>
+    <p>Hard Money Assets.</p>
    </div>
    <div class="pfp-previewlabel">TIMELINE SIZE</div>
    <div class="pfp-post"><img class="pfp-avatar pfp-small" src="${pic(r)}" width="40" height="40" alt="${safe(r.name)} circular timeline avatar"><div><strong data-pfp-name>BONER BRO</strong> <span class="pfp-muted" data-pfp-handle>@bonerbro</span><p>Never go soft.</p></div></div>
@@ -144,7 +146,7 @@ const matchesAccessory=pieces=>{
    &&(brand==='All'||p.brand===brand)&&(type==='All'||p.accessoryType===type));
 };
 const normalizeSearch=value=>String(value||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const searchable=new Map(records.map(r=>[r.num,normalizeSearch([
+const searchable=new Map(pfpRecords.map(r=>[r.num,normalizeSearch([
  r.num,String(Number(r.num)),r.name,...pickers.map(([k])=>r[k]),
  ...tags(r).flatMap(p=>[p.name,catalog.brands[p.brand],p.accessoryType,p.slogan])
 ].join(' '))]));
@@ -158,7 +160,7 @@ function matchesQuery(r,raw){
  const corpus=searchable.get(r.num);
  return query.split(' ').every(term=>corpus.includes(term));
 }
-const matched=()=>archiveOrder.filter(r=>{
+const matched=()=>(activeFilters().length?[...archiveOrder,...singles]:archiveOrder).filter(r=>{
  const pieces=tags(r);
  return matchesAccessory(pieces)&&activeFilters().every(([k,v])=>accessoryFilterKeys.has(k)
    ||(k==='brand'?pieces.some(p=>p.brand===v):k==='piece'?pieces.some(p=>p.id===v)
@@ -168,16 +170,35 @@ const matched=()=>archiveOrder.filter(r=>{
 function updateGrid(){
  const shown=matched(),filtered=activeFilters().length>0;
  const maximum=filtered?shown.length:limit;
- main.querySelector('.count').textContent=`${shown.length} / ${records.length} PORTRAITS`;
+ main.querySelector('.count').textContent=`${shown.length} / ${filtered?pfpRecords.length:records.length} PORTRAITS`;
  main.querySelector('.active-filters').innerHTML=activeFilterMarkup();
  main.querySelector('.result').innerHTML=shown.length?shown.slice(0,maximum).map(card).join(''):'<p>No portraits match this combination. Remove a filter above or choose Clear All.</p>';
  main.querySelector('.more').hidden=shown.length<=maximum;
  main.querySelector('.shuffle').disabled=!shown.length;
 }
+function readArchiveFilters(query){
+ const params=new URLSearchParams(query);
+ return Object.fromEntries([...filterLabels.keys()].flatMap(k=>{
+  const v=params.get(k);
+  if(!v||v==='All')return [];
+  const allowed=k==='q'?v.trim()&&v.length<=100
+   :k==='brand'?brandEntries.some(([id])=>id===v)
+   :k==='piece'?wardrobeById.has(v)
+   :k==='slogan'?slogans.includes(v)
+   :k==='accessoryBrand'?accessoryBrands.has(v)
+   :k==='accessoryType'?accessoryTypes.includes(v)
+   :options(k).includes(v);
+  return allowed?[[k,v]]:[];
+ }));
+}
 function initArchive(){
  const form=main.querySelector('form');
  const piece=form.querySelector('[name=piece]');
- const refresh=()=>{limit=18;updateGrid();};
+ const refresh=()=>{
+  const query=new URLSearchParams(activeFilters()).toString();
+  history.replaceState(history.state,'','#archive'+(query?'?'+query:''));
+  limit=18;updateGrid();
+ };
  form.addEventListener('input',e=>{
   if(e.target.name!=='q')return;
   if(e.target.value.trim())filters.q=e.target.value;else delete filters.q;
@@ -212,5 +233,5 @@ function initArchive(){
  main.querySelector('.shuffle').addEventListener('click',()=>{const a=matched();if(a.length)location.hash=href(a[Math.floor(Math.random()*a.length)]);});
  updateGrid();
 }
-function render(){const route=location.hash.slice(1)||'home',r=pfpRecords.find(x=>href(x)==='#'+route),isPreview=route==='profile-preview'||route.startsWith('profile-preview/'),previewRecord=isPreview?(pfpRecords.find(x=>pfpUrl(x)==='#'+route)||hero):null,active=r?(r.edition==='1/1'?'one-of-ones':'archive'):route;document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});main.innerHTML=previewRecord?preview(previewRecord):r?detail(r):route==='archive'?archive():route==='notes'?notes():route==='downloads'?downloads():route==='one-of-ones'?oneOfOnes():home();if(previewRecord)initPreview();document.title=(previewRecord?'X Profile Preview · ':r?r.name+' · ':route==='archive'?'Archive · ':route==='downloads'?'CC0 & JPGs · ':route==='one-of-ones'?'Featured Portraits · ':'')+'BONER BROS';if(route==='archive')initArchive();}
+function render(){const [route,query]=(location.hash.slice(1)||'home').split('?');if(route==='archive'){filters=readArchiveFilters(query);limit=18;}const r=pfpRecords.find(x=>href(x)==='#'+route),isPreview=route==='profile-preview'||route.startsWith('profile-preview/'),previewRecord=isPreview?(pfpRecords.find(x=>pfpUrl(x)==='#'+route)||hero):null,active=r?(r.edition==='1/1'?'one-of-ones':'archive'):route;document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});main.innerHTML=previewRecord?preview(previewRecord):r?detail(r):route==='archive'?archive():route==='notes'?notes():route==='downloads'?downloads():route==='one-of-ones'?oneOfOnes():home();if(previewRecord)initPreview();document.title=(previewRecord?'X Profile Preview · ':r?r.name+' · ':route==='archive'?'Archive · ':route==='downloads'?'CC0 & JPGs · ':route==='one-of-ones'?'Featured Portraits · ':'')+'BONER BROS';if(route==='archive')initArchive();}
 window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true})});render();
