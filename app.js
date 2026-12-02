@@ -24,7 +24,7 @@ const home=()=>`
    <p class="press-label">Free profile pictures for $BONER holders. Pick your BRO and make it yours.</p>
    <nav class="press-index" aria-label="Collection index">
     <a href="#archive" class="press-index-main"><span class="press-number">${records.length}</span><span class="press-index-text"><strong>FILES</strong><small>FINAL: #251–#333</small></span><span class="press-arrow" aria-hidden="true">↗</span></a>
-    <a href="#featured" class="press-index-solo"><span class="press-number">3</span><span class="press-index-text"><strong>FEATURED</strong><small>ONE RANDOM BRAND</small></span><span class="press-arrow" aria-hidden="true">↗</span></a>
+    <a href="#featured" class="press-index-solo"><span class="press-number">3</span><span class="press-index-text"><strong>FEATURED</strong></span><span class="press-arrow" aria-hidden="true">↗</span></a>
    </nav>
    <a class="press-preview-link" href="#profile-preview">TRY A PORTRAIT ON X ↗</a>
   </div>
