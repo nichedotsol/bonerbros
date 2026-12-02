@@ -79,7 +79,7 @@ const filterLabels=new Map([...pickers,['brand','Brand'],['piece','Brand piece']
 const activeFilters=()=>Object.entries(filters).filter(([k,v])=>filterLabels.has(k)&&v&&v!=='All');
 const filterValue=(k,v)=>k==='piece'?(wardrobeById.get(v)?.name||v):k==='brand'||k==='accessoryBrand'?(catalog.brands[v]||v):v;
 const activeFilterMarkup=()=>activeFilters().map(([k,v])=>`<button type="button" class="filter-chip" data-remove-filter="${k}" aria-label="Remove ${safe(filterLabels.get(k))} filter">${safe(filterLabels.get(k))}: ${safe(filterValue(k,v))} ×</button>`).join('');
-const archive=()=>`<div class="shell archive"><div class="pagehead"><span class="eyebrow">02 / Index</span><h1>The archive.</h1><p>${records.length} free profile pictures. Filter by look to find matches, including featured portraits. Open a portrait to preview it on X or download the JPG. <a class="usage-link" href="#downloads">CC0 &amp; JPG downloads ↗</a></p></div><form class="filters" aria-label="Filter portraits"><label class="filter-search"><span>Search the Archive</span><input name="q" type="search" placeholder="Try #010, black marble, KATSU…" value="${safe(filters.q||'')}" maxlength="100" autocomplete="off"></label><label><span>Brand</span><select aria-label="Brand" name="brand">${selectBrand()}</select></label><label><span>Brand piece</span><select aria-label="Brand piece" name="piece">${selectPiece()}</select></label>${accessoryFilter('slogan','Slogan','All slogans',slogans.map(s=>[s,s]))}${pickers.map(([k,label])=>`<label><span>${label}</span><select aria-label="${label}" name="${k}">${options(k).map(o=>`<option ${(filters[k]||'All')===o?'selected':''}>${safe(o)}</option>`).join('')}</select></label>`).join('')}${accessoryFilters()}<button class="button outline" type="reset">CLEAR ALL</button><button class="button outline shuffle" type="button">SURPRISE ME ↗</button></form><div class="active-filters" aria-label="Active filters"></div><p class="catalog-help">Find the final #251–#333 under Series → Volume 04, or use Slogan to find tagline gear. Each brand has its own take on all four phrases. Some pieces are catalog designs with no portrait yet.</p><p class="count" aria-live="polite"></p><div class="grid result"></div><div class="more"><button type="button" class="button">SHOW MORE</button></div></div>`;
+const archive=()=>`<div class="shell archive"><div class="pagehead"><span class="eyebrow">02 / Index</span><h1>The archive.</h1><p>${records.length} free profile pictures. Filter by look to find matches, including featured portraits. Open a portrait to preview it on X or download the JPG. <a class="usage-link" href="#downloads">CC0 &amp; JPG downloads ↗</a></p></div><div class="archive-toolbar"><button class="button outline filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="archive-filters"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11"/><path d="M6 2.5v11"/></svg><span>Filters</span><span class="filter-total" hidden></span></button><button class="button outline shuffle" type="button">SURPRISE ME ↗</button></div><div class="archive-layout"><aside id="archive-filters" class="filter-sidebar" aria-label="Archive filters" hidden><form class="filters" aria-label="Filter portraits"><label class="filter-search"><span>Search the Archive</span><input name="q" type="search" placeholder="Try #010, black marble, KATSU…" value="${safe(filters.q||'')}" maxlength="100" autocomplete="off"></label><label><span>Brand</span><select aria-label="Brand" name="brand">${selectBrand()}</select></label><label><span>Brand piece</span><select aria-label="Brand piece" name="piece">${selectPiece()}</select></label>${accessoryFilter('slogan','Slogan','All slogans',slogans.map(s=>[s,s]))}${pickers.map(([k,label])=>`<label><span>${label}</span><select aria-label="${label}" name="${k}">${options(k).map(o=>`<option ${(filters[k]||'All')===o?'selected':''}>${safe(o)}</option>`).join('')}</select></label>`).join('')}${accessoryFilters()}<button class="button outline" type="reset">CLEAR ALL</button><p class="catalog-help">Find the final #251–#333 under Series → Volume 04, or use Slogan to find tagline gear. Each brand has its own take on all four phrases. Some pieces are catalog designs with no portrait yet.</p></form></aside><section class="archive-results" aria-label="Matching portraits"><div class="active-filters" aria-label="Active filters"></div><p class="count" aria-live="polite"></p><div class="grid result"></div><div class="more"><button type="button" class="button">SHOW MORE</button></div></section></div></div>`;
 const featured=()=>`<div class="shell archive"><div class="pagehead"><span class="eyebrow">03 / Featured brand</span><h1>${safe(featuredBrand.name)}</h1><p>Three portraits wearing the same brand, picked at random.</p><div class="portrait-actions"><button type="button" class="button outline" data-featured-reroll>ANOTHER BRAND ↗</button><a class="button outline" href="${safe(filterHref('brand',featuredBrand.id))}">VIEW ALL FROM THIS BRAND ↗</a></div></div><div class="grid single-grid">${featuredBrand.portraits.map(card).join('')}</div></div>`;
 const next=(r,d)=>{const a=r.edition==='1/1'?singles:records;return a[(a.indexOf(r)+d+a.length)%a.length]};
 const filterHref=(k,v)=>'#archive?'+new URLSearchParams([[k,v]]).toString();
@@ -182,8 +182,11 @@ function updateGrid(){
  const shown=matched(),filtered=activeFilters().length>0;
  const maximum=filtered?shown.length:limit;
  main.querySelector('.count').textContent=`${shown.length} / ${filtered?pfpRecords.length:records.length} PORTRAITS`;
+ const filterTotal=main.querySelector('.filter-total'), activeCount=activeFilters().length;
+ filterTotal.hidden=!activeCount;
+ filterTotal.textContent=activeCount?String(activeCount):'';
  main.querySelector('.active-filters').innerHTML=activeFilterMarkup();
- main.querySelector('.result').innerHTML=shown.length?shown.slice(0,maximum).map(card).join(''):'<p>No portraits match this combination. Remove a filter above or choose Clear All.</p>';
+ main.querySelector('.result').innerHTML=shown.length?shown.slice(0,maximum).map(card).join(''):'<p>No portraits match this combination. Remove a filter above, or open Filters and choose Clear All.</p>';
  main.querySelector('.more').hidden=shown.length<=maximum;
  main.querySelector('.shuffle').disabled=!shown.length;
 }
@@ -205,6 +208,17 @@ function readArchiveFilters(query){
 function initArchive(){
  const form=main.querySelector('form');
  const piece=form.querySelector('[name=piece]');
+ const sidebar=main.querySelector('#archive-filters'), toggle=main.querySelector('#filter-toggle');
+ const setSidebar=open=>{
+  if(!open && sidebar.contains(document.activeElement))toggle.focus({preventScroll:true});
+  sidebar.hidden=!open;
+  toggle.setAttribute('aria-expanded',String(open));
+  sidebar.parentElement.classList.toggle('filters-open',open);
+ };
+ toggle.addEventListener('click',()=>setSidebar(sidebar.hidden));
+ sidebar.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && e.target.tagName!=='SELECT'){e.preventDefault();setSidebar(false);}
+ });
  const refresh=()=>{
   const query=new URLSearchParams(activeFilters()).toString();
   history.replaceState(history.state,'','#archive'+(query?'?'+query:''));
@@ -238,7 +252,7 @@ function initArchive(){
   if(key==='brand'){delete filters.piece;piece.innerHTML=selectPiece();}
   const control=form.elements.namedItem(key);
   control.value=key==='q'?'':'All';
-  refresh();control.focus({preventScroll:true});
+  refresh();(sidebar.hidden?toggle:control).focus({preventScroll:true});
  });
  main.querySelector('.more button').addEventListener('click',()=>{limit+=18;updateGrid();});
  main.querySelector('.shuffle').addEventListener('click',()=>{const a=matched();if(a.length)location.hash=href(a[Math.floor(Math.random()*a.length)]);});
