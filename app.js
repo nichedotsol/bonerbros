@@ -1,7 +1,7 @@
 const samples=window.BROS_COLLECTION.samples;
 const singles=window.BROS_COLLECTION.singles;
 const records=samples;
-const archiveOrder=records.slice().sort((a,b)=>(Number(b.edition?.match(/Volume (\d+)/)?.[1]||0)-Number(a.edition?.match(/Volume (\d+)/)?.[1]||0)));
+const archiveOrder=records.slice().sort((a,b)=>Number(a.num)-Number(b.num));
 const hero=records.find(r=>r.num==='005');
 const pic=r=>'art/'+r.num+'.webp';
 const jpgFile=r=>'jpg/boner-bros-'+r.num+'.jpg';
