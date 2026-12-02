@@ -23,7 +23,7 @@ const home=()=>`
    <p class="press-intro">Hard money has a face. It wears sunglasses.</p>
    <p class="press-label">Free profile pictures for $BONER holders. Pick your BRO and make it yours.</p>
    <nav class="press-index" aria-label="Collection index">
-    <a href="#archive" class="press-index-main"><span class="press-number">${records.length}</span><span class="press-index-text"><strong>FILES</strong><small>NEW: #201–#250</small></span><span class="press-arrow" aria-hidden="true">↗</span></a>
+    <a href="#archive" class="press-index-main"><span class="press-number">${records.length}</span><span class="press-index-text"><strong>FILES</strong><small>FINAL: #251–#333</small></span><span class="press-arrow" aria-hidden="true">↗</span></a>
     <a href="#one-of-ones" class="press-index-solo"><span class="press-number">${singles.length}</span><span class="press-index-text"><strong>FEATURED</strong><small>VIEW GALLERY</small></span><span class="press-arrow" aria-hidden="true">↗</span></a>
    </nav>
    <a class="press-preview-link" href="#profile-preview">TRY A PORTRAIT ON X ↗</a>
@@ -136,7 +136,7 @@ const downloads=()=>`<div class="shell"><div class="pagehead"><span class="eyebr
   <p>CC0 does not grant rights to third-party material or trademarks, including HIMS marks. Reuse does not imply affiliation or endorsement.</p>
   <a class="usage-link" href="CC0.txt">Read the collection’s CC0 notice ↗</a>
  </section></div>`;
-const notes=()=>`<div class="shell"><div class="pagehead"><span class="eyebrow">04 / Studio notes</span><h1>About BONER BROS.</h1></div><div class="notes"><h2>The BONER BROS look.</h2><p>Marble faces, sunglasses and a laurel keep the portraits connected. Clothes ordinarily mix brands. The featured portraits are styled individually. The rest mix and match looks across the archive.</p><h2>About the archive.</h2><p>BONER BROS is a free collection of profile pictures for $BONER holders. Pick a portrait, download the JPG, or remix it into something of your own. No sign-in required. <a class="usage-link" href="#downloads">CC0 &amp; downloads ↗</a></p><a class="button outline" href="#archive">BACK TO THE ARCHIVE ↗</a></div></div>`;
+const notes=()=>`<div class="shell"><div class="pagehead"><span class="eyebrow">04 / Studio notes</span><h1>About BONER BROS.</h1></div><div class="notes"><h2>The BONER BROS look.</h2><p>Marble faces, sunglasses and a laurel keep the portraits connected. Clothes ordinarily mix brands. The featured portraits are styled individually. The rest mix and match looks across the archive.</p><h2>About the archive.</h2><p>BONER BROS is a free collection of profile pictures for $BONER holders. The numbered archive closes at 333, alongside three featured 1/1 portraits. Pick a portrait, download the JPG, or remix it into something of your own. No sign-in required. <a class="usage-link" href="#downloads">CC0 &amp; downloads ↗</a></p><a class="button outline" href="#archive">BACK TO THE ARCHIVE ↗</a></div></div>`;
 const accessoryFilterKeys=new Set(['accessoryBrand','accessoryType']);
 const matchesAccessory=pieces=>{
  const brand=filters.accessoryBrand||'All', type=filters.accessoryType||'All';
