@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/transaction/boner/420d69x360b00b5c0ffee69d34db33f420d69b0a3f0000000000000000000069",
+      "destination": "/transaction/boner/420d69x360b00b5c0ffee69d34db33f420d69b0a3f0000000000000000000069.html"
+    }
+  ]
+}
